@@ -132,11 +132,15 @@ function build() {
     '💡 `/atd 자격증` `/atd 지각`처럼 사유를 붙이면 해당 기준만 보여요.');
 }
 
+// 공백·대소문자 무시: '정보처리 기사' = '정보처리기사'
+const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
+
 function search(q) {
-  const k = q.toLowerCase();
+  const k = norm(q);
+  // 분류 제목(sec.cat)은 비교하지 않음 — '자격증'이 분류 전체(대회·해커톤 등)를 끌어오지 않게.
   const secs = SECTIONS.map((sec) => ({
     sec,
-    rows: sec.rows.filter((r) => (sec.cat + ' ' + r[0] + ' ' + r[3]).toLowerCase().indexOf(k) >= 0),
+    rows: sec.rows.filter((r) => norm(r[0] + r[3]).includes(k)),
   })).filter((x) => x.rows.length);
   if (!secs.length) {
     return ['### 🔍 ' + q + ' — 못 찾았어요',
